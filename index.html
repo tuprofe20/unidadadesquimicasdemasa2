@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Simulador Química - Unidades Químicas de Masa</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root {--pink:#ff007a;--cyan:#00f0ff;--purple:#7000ff;--yellow:#ffe600;--green:#00ff66;--dark:#090a0f;--panel:#0f172acc}
+* {box-sizing:border-box}
+html, body {margin:0;width:100%;min-height:100%;font-family:Nunito,sans-serif;background:#090a0f;color:#fff}
+body {overflow-x:hidden;touch-action:manipulation}
+button, input {font:inherit}
+
+.space {position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse at bottom,#1b2735,#090a0f 72%);overflow:hidden}
+.milky {position:absolute;inset:-50%;background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 70px 90px,#fff,transparent),radial-gradient(2px 2px at 150px 160px,#c4faff,transparent),radial-gradient(1px 1px at 210px 50px,#fff,transparent);background-size:250px 250px;opacity:.38;animation:rotate 320s linear infinite}
+.nebula {position:absolute;width:55vw;height:55vw;border-radius:50%;filter:blur(90px);opacity:.14}
+.n1 {background:var(--cyan);left:-15%;top:-15%}
+.n2 {background:var(--purple);right:-20%;bottom:-25%}
+.app {position:relative;z-index:2;width:100vw;min-height:100dvh;display:flex;flex-direction:column}
+
+.topbar {height:94px;flex:none;background:#0f172aeb;border-bottom:1px solid #ffffff18;display:flex;align-items:center;justify-content:space-between;padding:12px clamp(14px,4vw,48px);box-shadow:0 12px 40px #0009;backdrop-filter:blur(10px)}
+.brand {font:700 clamp(1rem,2.5vw,1.65rem) Fredoka;letter-spacing:.08em;line-height:1.2}
+.brand span {color:var(--cyan);text-shadow:0 0 15px var(--cyan)}
+.brand small {display:block;font-size:0.6em;color:#94a3b8;letter-spacing:0.1em}
+.stats {display:flex;align-items:center;gap:10px}
+.stat {border:2px solid var(--yellow);border-radius:999px;padding:9px 16px;color:var(--yellow);font-weight:900;background:#1e293bcc;box-shadow:0 0 20px #ffe60033}
+.sound, .back {width:52px;height:52px;border-radius:16px;border:2px solid #ffffff28;background:#1e293b;color:white;font-size:1.35rem;cursor:pointer;transition:.2s;display:grid;place-items:center}
+.sound:hover, .back:hover {background:var(--purple);transform:translateY(-2px)}
+
+.progress {height:7px;background:#ffffff14;position:absolute;left:0;right:0;bottom:0}
+.progress i {display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--yellow));box-shadow:0 0 15px var(--cyan);transition:.5s}
+.view {flex:1;min-height:0;display:none;align-items:center;justify-content:center;padding:clamp(14px,3vw,38px);animation:pop .45s}
+.view.active {display:flex}
+
+.glass {background:var(--panel);backdrop-filter:blur(22px);border:2px solid #ffffff20;box-shadow:0 20px 60px #000b;border-radius:clamp(28px,4vw,58px)}
+.start-card {width:min(1180px,95vw);min-height:min(680px,78vh);display:grid;grid-template-columns:.9fr 1.2fr;align-items:center;padding:clamp(28px,6vw,78px);gap:40px}
+.hero-bot {text-align:center;position:relative}
+.halo {position:absolute;width:350px;height:350px;max-width:90%;aspect-ratio:1;border-radius:50%;background:#00f0ff22;filter:blur(34px);left:50%;top:50%;transform:translate(-50%,-50%)}
+.robot {position:relative;width:min(260px,70vw);height:auto;filter:drop-shadow(0 0 30px #00f0ff99);animation:float 3s ease-in-out infinite}
+
+.hero-copy {text-align:center;border-left:3px solid #ffffff14;padding-left:clamp(25px,6vw,75px)}
+.hero-copy h1 {font:700 clamp(2rem,5vw,4.5rem)/1.1 Fredoka;margin:0;text-transform:uppercase;letter-spacing:-.02em;text-shadow:0 0 22px #fff4}
+.hero-copy h1 span {color:var(--cyan);font-size:1.14em;text-shadow:0 0 30px var(--cyan);display:block;margin-top:10px}
+.topic {display:inline-block;margin:25px 0 10px;padding:13px 28px;border:4px solid var(--yellow);border-radius:24px;background:#ffe6001f;color:var(--yellow);font-size:clamp(1.1rem,2.5vw,1.6rem);font-weight:900;transform:rotate(-2deg);box-shadow:0 0 25px #ffe60044}
+.teacher-name {display:block;margin-bottom:35px;color:#94a3b8;font-size:1.15rem;font-weight:900;text-transform:uppercase;letter-spacing:1px}
+
+.big-btn {border:0;border-radius:999px;padding:18px 42px;background:linear-gradient(90deg,var(--cyan),#00b7ff);color:#090a0f;font:900 clamp(1.35rem,3vw,2rem) Fredoka;text-transform:uppercase;box-shadow:0 8px 0 #006a99,0 0 38px #00f0ff66;transition:.2s;cursor:pointer;}
+.big-btn:hover {transform:translateY(-5px) scale(1.04);filter:brightness(1.15)}
+.big-btn:active {transform:translateY(4px);box-shadow:0 3px 0 #006a99}
+
+.lesson-layout, .game-layout {width:min(1280px,97vw);height:min(730px,calc(100dvh - 125px));display:grid;grid-template-columns:310px 1fr;gap:clamp(20px,4vw,55px);align-items:center}
+.guide {display:flex;flex-direction:column;align-items:center;gap:18px}
+.guide .robot {width:145px}
+.bubble {width:100%;padding:20px;text-align:center;font-size:1.15rem;line-height:1.4;border-top:4px solid var(--cyan);position:relative;transition:.3s;}
+.bubble.hint-active {border-top-color:var(--yellow); color:var(--yellow); background:#ffe60011; text-shadow:0 0 10px #ffe60044;}
+.bubble:before {content:"";position:absolute;top:-17px;left:48%;border:14px solid transparent;border-bottom-color:var(--cyan);border-top:0;transition:.3s;}
+.bubble.hint-active:before {border-bottom-color:var(--yellow);}
+
+.stage {height:100%;min-height:0;padding:clamp(20px,4vw,46px);border:4px solid var(--purple);box-shadow:0 0 45px #7000ff33;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:auto}
+.tag {color:var(--cyan);letter-spacing:.12em;font-weight:900;text-transform:uppercase}
+.stage h2 {font:700 clamp(2rem,5vw,4rem)/1 Fredoka;margin:10px 0 20px;text-shadow:0 0 22px #fff2}
+.worked {display:grid;grid-template-columns:270px 1fr;gap:25px;align-items:center;width:100%}
+.vertical {background:#020617aa;border:3px solid var(--cyan);border-radius:28px;padding:18px;box-shadow:0 0 30px #00f0ff30;display:flex;align-items:center;justify-content:center;height:100%;min-height:200px}
+.vertical span {font-size:5rem;text-shadow:0 0 20px rgba(255,255,255,0.4)}
+
+.steps {display:grid;gap:11px;text-align:left}
+.step {padding:13px 17px;border-radius:17px;background:#1e293bcc;border:2px solid #ffffff20;font-size:clamp(1rem,2vw,1.25rem);opacity:0;transform:translateX(20px);animation:step .45s forwards}
+.step:nth-child(2) {animation-delay:.28s}
+.step:nth-child(3) {animation-delay:.56s}
+.step:nth-child(4) {animation-delay:.84s}
+.step b {color:var(--yellow);margin-right:8px}
+.step.carry {border-color:var(--pink);background:#ff007a18}
+
+.lesson-nav {display:flex;align-items:center;justify-content:center;gap:14px;margin-top:25px}
+.mini-btn {border:0;border-radius:16px;padding:12px 21px;background:linear-gradient(90deg,var(--cyan),#66f5ff);color:#06131b;font-weight:900;box-shadow:0 5px 0 #008b94;cursor:pointer;}
+.mini-btn:hover {filter:brightness(1.1);transform:translateY(-2px)}
+.mission-card {height:100%;min-height:0;padding:clamp(20px,3vw,38px);border:4px solid var(--purple);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;}
+.question-title {font:700 clamp(1.2rem,2.8vw,1.8rem) Fredoka;margin:5px 0 15px;text-align:center;color:#fff;min-height:70px;display:flex;align-items:center;justify-content:center;text-shadow:0 0 10px #ffffff44;line-height:1.3;width:100%;}
+
+.options-grid {display:grid;grid-template-columns:repeat(2, 1fr);gap:12px;width:100%;margin-top:5px;flex:1}
+.option-btn {padding:12px 18px;background:#1e293b;border:2px solid #ffffff28;border-radius:15px;color:white;font:700 1.1rem Nunito,sans-serif;box-shadow:0 5px 0 #050914;cursor:pointer;transition:0.15s;text-align:center;display:flex;align-items:center;justify-content:center;min-height:80px;line-height:1.2; word-break: break-word;}
+.option-btn:hover:not(.disabled) {background:var(--purple);transform:translateY(-2px);box-shadow:0 7px 0 #050914}
+.option-btn:active:not(.disabled) {transform:translateY(3px);box-shadow:0 2px 0 #050914}
+.option-btn.disabled {cursor:default;opacity:0.85}
+.option-btn.correct {background:var(--green)!important;border-color:#00ff66!important;color:#050914!important;box-shadow:0 5px 0 #00993d!important}
+.option-btn.wrong {background:var(--pink)!important;border-color:#ff007a!important;color:white!important;box-shadow:0 5px 0 #990049!important;opacity:0.6}
+
+.actions {display:flex; gap:12px; margin-top:15px; width:100%; justify-content:center; align-items:center;}
+.guided {border:2px solid var(--cyan);border-radius:999px;padding:12px 22px;background:#00f0ff14;color:var(--cyan);font-weight:900;cursor:pointer;transition:0.2s;}
+.guided:hover {background:var(--cyan);color:#090a0f;}
+.guided:disabled {opacity:0.4; cursor:not-allowed; border-color:#64748b; color:#64748b; background:transparent;}
+.feedback {min-height:42px;margin-top:10px;font-weight:900;text-align:center;color:#cbd5e1;font-size:1.1rem}
+.feedback.good {color:var(--green);text-shadow:0 0 12px #00ff6655}
+.feedback.bad {color:#ff5b9e;text-shadow:0 0 12px #ff007a55}
+
+.success {position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:#070911ef;backdrop-filter:blur(14px)}
+.success.show {display:flex}
+.success-box {width:min(600px,92vw);padding:50px;text-align:center;border:6px solid var(--green);box-shadow:0 0 80px #00ff6644;background:var(--panel);border-radius:30px}
+.success-box .icon {font-size:6rem; margin-bottom:10px}
+.success-box h2 {font:700 2.8rem Fredoka;margin:8px}
+.points {display:inline-block;background:var(--yellow);color:#111827;border-radius:999px;padding:11px 24px;font-size:1.6rem;font-weight:900;transform:rotate(-2deg);margin:12px}
+.confetti {position:fixed;top:-25px;width:12px;height:22px;z-index:60;animation:fall 2.2s linear forwards}
+
+@keyframes rotate {to{transform:rotate(360deg)}}
+@keyframes float {50%{transform:translateY(-12px)}}
+@keyframes pop {from{opacity:0;transform:scale(.72)}to{opacity:1;transform:none}}
+@keyframes step {to{opacity:1;transform:none}}
+@keyframes fall {to{transform:translateY(110vh) rotate(720deg)}}
+@media(max-width:860px) {
+body{overflow-y:auto}.app{height:auto;min-height:100dvh}.start-card{grid-template-columns:1fr;min-height:auto}.hero-copy{border:0;padding:0}.hero-bot .robot{width:130px}.lesson-layout, .game-layout{height:auto;min-height:calc(100dvh - 120px);grid-template-columns:1fr}.guide{display:grid;grid-template-columns:100px 1fr;align-items:center}.guide .robot{width:90px}.worked{grid-template-columns:1fr}.stage, .mission-card{min-height:580px}.topbar{position:sticky;top:0;z-index:20}
+}
+@media(max-width:600px) {
+.topbar{height:82px;padding:12px 14px}.brand{display:none}.stat{padding:7px 10px}.view{padding:9px}.guide{gap:8px}.bubble{padding:14px;font-size:1rem}.options-grid{grid-template-columns:1fr; gap:8px}.option-btn{min-height:65px;font-size:1rem;padding:10px}.question-title{font-size:1.15rem; min-height:50px}.stage h2{font-size:1.8rem}
+}
+</style>
+</head>
+<body>
+
+<div class="space"><div class="milky"></div><div class="nebula n1"></div><div class="nebula n2"></div></div>
+<div class="app">
+
+    <header class="topbar" id="topbar" style="display:none">
+        <button class="back" id="back" title="Volver al inicio">←</button>
+        <div class="brand">
+            COLEGIO LOBACHEVSKY
+            <small>PROFESOR DANNY TORRES</small>
+        </div>
+        <div class="stats">
+            <button class="sound" id="sound" title="Alternar sonido">🔊</button>
+            <div class="stat">⭐ <b id="score">0</b> PTS</div>
+            <div class="stat">PREG. <b id="level">1</b>/20</div>
+        </div>
+        <div class="progress"><i id="progress"></i></div>
+    </header>
+
+    <section class="view active" id="start">
+        <div class="glass start-card">
+            <div class="hero-bot">
+                <div class="halo"></div>
+                <div id="startRobot"></div>
+            </div>
+            <div class="hero-copy">
+                <h1>SIMULADOR<br><span>Masa Química</span></h1>
+                <div class="topic">QUÍMICA 5TO AÑO</div>
+                <span class="teacher-name">Unidades Químicas de Masa</span>
+                <br>
+                <button class="big-btn" id="startBtn">¡INICIAR LABORATORIO! ▶</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="view" id="lesson">
+        <div class="lesson-layout">
+            <aside class="guide">
+                <div id="lessonRobot"></div>
+                <div class="glass bubble" id="lessonBubble"></div>
+            </aside>
+            <main class="glass stage">
+                <div class="tag" id="lessonTag"></div>
+                <h2 id="lessonTitle"></h2>
+                <div class="worked">
+                    <div class="vertical">
+                        <span id="lessonIcon">🧪</span>
+                    </div>
+                    <div class="steps" id="lessonSteps"></div>
+                </div>
+                <div class="lesson-nav">
+                    <button class="mini-btn" id="lessonNext" style="font-size: 1.1rem; padding: 15px 30px;">Ingresar al Cuestionario 🚀</button>
+                </div>
+            </main>
+        </div>
+    </section>
+
+    <section class="view" id="game">
+        <div class="game-layout">
+            <aside class="guide">
+                <div id="gameRobot"></div>
+                <div class="glass bubble" id="gameBubble">Analiza las masas atómicas y marca la correcta.</div>
+            </aside>
+            <main class="glass mission-card">
+                <div class="tag" id="gameTag">PREGUNTA 1/20</div>
+                <h2 class="question-title" id="questionText">¿Pregunta?</h2>
+                
+                <div class="options-grid" id="optionsGrid">
+                    <!-- Los botones se inyectan dinámicamente aquí -->
+                </div>
+                
+                <div class="actions">
+                    <button class="guided" id="hintBtn" title="Si usas pista pierdes la mitad de los puntos">💡 PISTA (-2.5 PTS)</button>
+                </div>
+                
+                <div class="feedback" id="feedback">Selecciona una respuesta. (Cada acierto vale 5 pts)</div>
+            </main>
+        </div>
+    </section>
+</div>
+
+<div class="success" id="success">
+    <div class="glass success-box">
+        <div class="icon" id="successIcon">✅</div>
+        <h2 id="successTitle">¡Simulación Completada!</h2>
+        <div class="points" id="finalPoints">100 PUNTOS</div>
+        <p id="successText">¡Excelente trabajo evaluando masas!</p>
+        <button class="big-btn" id="next">Volver a intentar 🔄</button>
+    </div>
+</div>
+
+<script>
+const robot = `<svg class="robot" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><line x1="50" y1="25" x2="50" y2="10" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="8" r="5" fill="#00f0ff"/><rect x="15" y="25" width="70" height="55" rx="20" fill="#1e293b" stroke="#00f0ff" stroke-width="4"/><rect x="25" y="32" width="50" height="35" rx="12" fill="#0f172a"/><circle cx="37" cy="45" r="6" fill="#00ff66"/><circle cx="63" cy="45" r="6" fill="#00ff66"/><path d="M42 56 Q50 63 58 56" stroke="#ffe600" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="27" y="78" width="13" height="13" rx="5" fill="#7000ff"/><rect x="60" y="78" width="13" height="13" rx="5" fill="#7000ff"/></svg>`;
+["startRobot", "lessonRobot", "gameRobot"].forEach(id => document.getElementById(id).innerHTML = robot);
+
+const lessons = [{
+    tag: "LABORATORIO VIRTUAL",
+    title: "Unidades Químicas de Masa",
+    bubble: "¡Hola! Soy tu asistente de laboratorio. Prepárate para el reto.",
+    steps: [
+        "<b>1.</b> Tienes 20 preguntas extraídas de tu material de estudio.",
+        "<b>2.</b> Cada respuesta correcta suma <b>5 puntos</b> (Total: 100).",
+        "<b>3.</b> Si dudas, puedes usar el botón de <b>Pista 💡</b>.",
+        "<b>4.</b> ¡Ojo! Al usar la pista, ganarás solo <b>2.5 puntos</b> por acierto."
+    ]
+}];
+
+const questions = [
+    {
+        q: "¿Qué permite expresar la Unidad de Masa Atómica (uma)?",
+        hint: "Permite expresar valores de elementos diminutos, no a escala humana.",
+        opts: [
+            {t: "La masa de la materia microscópica como átomos y moléculas.", c: true},
+            {t: "El volumen total de los gases a condiciones normales.", c: false},
+            {t: "La densidad del núcleo atómico exclusivamente.", c: false},
+            {t: "La temperatura promedio de las reacciones isotópicas.", c: false}
+        ]
+    },
+    {
+        q: "Según las equivalencias químicas, ¿A cuánto equivale 1 uma en gramos?",
+        hint: "Es un valor extremadamente pequeño, con exponente a la -24 en gramos.",
+        opts: [
+            {t: "1,66 × 10⁻²⁴ g", c: true},
+            {t: "1,66 × 10⁻²⁷ g", c: false},
+            {t: "6,02 × 10²³ g", c: false},
+            {t: "12 g exactos", c: false}
+        ]
+    },
+    {
+        q: "¿Cómo se calcula teóricamente la Masa Atómica promedio de un elemento?",
+        hint: "Toma en cuenta la abundancia relativa de las variantes de ese elemento.",
+        opts: [
+            {t: "Como el promedio ponderado de los isótopos naturales del elemento.", c: true},
+            {t: "Sumando los protones y dividiendo entre el número de neutrones.", c: false},
+            {t: "Multiplicando la masa de la molécula por el número de Avogadro.", c: false},
+            {t: "Dividiendo la masa del carbono-12 entre su cantidad de electrones.", c: false}
+        ]
+    },
+    {
+        q: "El Mol es una unidad de conteo. ¿A qué número, conocido como de Avogadro (Na), equivale?",
+        hint: "Es un seis acompañado de un diez elevado a la veintitrés.",
+        opts: [
+            {t: "6,02 × 10²³", c: true},
+            {t: "1,66 × 10⁻²⁴", c: false},
+            {t: "12 × 10²³", c: false},
+            {t: "22,4 × 10²³", c: false}
+        ]
+    },
+    {
+        q: "El mol o número de Avogadro equivale a la cantidad de átomos presentes en: ",
+        hint: "Está definido por el isótopo base de la química orgánica. (C-12)",
+        opts: [
+            {t: "12 g de isótopo de carbono-12.", c: true},
+            {t: "1 g de isótopo de hidrógeno-1.", c: false},
+            {t: "16 g de isótopo de oxígeno-16.", c: false},
+            {t: "14 g de isótopo de nitrógeno-14.", c: false}
+        ]
+    },
+    {
+        q: "Si la Masa Atómica (MA) del C=12 y del O=16, ¿Cuál es la masa molecular del Dióxido de Carbono (CO₂)?",
+        hint: "Suma un carbono y dos oxígenos (12 + 16x2).",
+        opts: [
+            {t: "44 uma", c: true},
+            {t: "28 uma", c: false},
+            {t: "32 uma", c: false},
+            {t: "12 uma", c: false}
+        ]
+    },
+    {
+        q: "¿Cuál es la relación matemática general para calcular el número de moles (n)?",
+        hint: "Se divide la masa de la muestra entre su masa molecular.",
+        opts: [
+            {t: "n = masa de sustancia / Masa Molecular", c: true},
+            {t: "n = masa de sustancia × Masa Molecular", c: false},
+            {t: "n = Masa Molecular / masa de sustancia", c: false},
+            {t: "n = masa de sustancia + Masa Molecular", c: false}
+        ]
+    },
+    {
+        q: "¿Cuántos gramos hay en 2 moles de átomos de Calcio (Ca), si la MA del Ca = 40?",
+        hint: "Si 1 mol pesa 40 gramos, multiplica ese valor por 2.",
+        opts: [
+            {t: "80 g", c: true},
+            {t: "40 g", c: false},
+            {t: "20 g", c: false},
+            {t: "120 g", c: false}
+        ]
+    },
+    {
+        q: "En 1 mol de moléculas de agua (H₂O), ¿Cuántas moléculas hay?",
+        hint: "Sin importar qué sustancia sea, 1 mol siempre representa el Número de Avogadro.",
+        opts: [
+            {t: "6 × 10²³ moléculas", c: true},
+            {t: "2 × 10²³ moléculas", c: false},
+            {t: "18 moléculas exactas", c: false},
+            {t: "3 moléculas (por su atomicidad)", c: false}
+        ]
+    },
+    {
+        q: "Para los compuestos iónicos como el NaCl o CaCO₃, el término adecuado para expresar su masa es:",
+        hint: "Es similar a la molecular, pero usa la palabra 'Fórmula'.",
+        opts: [
+            {t: "Masa Fórmula (MF)", c: true},
+            {t: "Masa Molecular Promedio", c: false},
+            {t: "Masa Isotópica", c: false},
+            {t: "Peso Equivalente", c: false}
+        ]
+    },
+    {
+        q: "¿Cuál es la masa fórmula (MF) del Carbonato de Calcio (CaCO₃)? (Datos: Ca=40, C=12, O=16)",
+        hint: "Calcula: 40 + 12 + (16 × 3).",
+        opts: [
+            {t: "100 uma", c: true},
+            {t: "68 uma", c: false},
+            {t: "116 uma", c: false},
+            {t: "56 uma", c: false}
+        ]
+    },
+    {
+        q: "¿A qué volumen equivale 1 mol de cualquier gas a Condiciones Normales (Vm)?",
+        hint: "Es el valor estándar para los gases. Aproximadamente 22 litros.",
+        opts: [
+            {t: "22,4 L", c: true},
+            {t: "11,2 L", c: false},
+            {t: "6,02 L", c: false},
+            {t: "100 L", c: false}
+        ]
+    },
+    {
+        q: "Si tienes 5 moles de potasio (K), ¿Cuántos átomos de potasio hay aproximadamente?",
+        hint: "Multiplica 5 por el valor simplificado de Avogadro (6 × 10²³).",
+        opts: [
+            {t: "30 × 10²³ átomos", c: true},
+            {t: "6 × 10²³ átomos", c: false},
+            {t: "5 átomos", c: false},
+            {t: "150 átomos", c: false}
+        ]
+    },
+    {
+        q: "Si se tienen 240 gramos de Calcio y su MA = 40. ¿Cuántos moles (n) representa esta muestra?",
+        hint: "Aplica la fórmula: n = masa (g) / MA.",
+        opts: [
+            {t: "6 mol", c: true},
+            {t: "4 mol", c: false},
+            {t: "24 mol", c: false},
+            {t: "10 mol", c: false}
+        ]
+    },
+    {
+        q: "Interpretación de fórmulas: En 1 mol del ácido H₂SO₄, ¿Cuántos moles de átomos de Oxígeno hay?",
+        hint: "Observa el subíndice (el número pequeño) que tiene la 'O' en la fórmula.",
+        opts: [
+            {t: "4 mol de átomos", c: true},
+            {t: "1 mol de átomos", c: false},
+            {t: "2 mol de átomos", c: false},
+            {t: "7 mol de átomos", c: false}
+        ]
+    },
+    {
+        q: "Si 1 mol de H₂O son 18g, determine la masa en gramos de 2 moles de SO₃. (Datos: S=32, O=16)",
+        hint: "Primero calcula 1 mol de SO₃ (32 + 16x3 = 80). Luego multiplícalo por 2.",
+        opts: [
+            {t: "160 g", c: true},
+            {t: "80 g", c: false},
+            {t: "64 g", c: false},
+            {t: "112 g", c: false}
+        ]
+    },
+    {
+        q: "Si en un platillo hay 1 mol de CaCO₃ (100g), ¿cuántas moles de NaOH (M=40) se requieren en el otro platillo para equilibrar?",
+        hint: "Necesitas igualar 100g usando porciones de 40g. Divide 100 entre 40.",
+        opts: [
+            {t: "2,5 mol", c: true},
+            {t: "4 mol", c: false},
+            {t: "10 mol", c: false},
+            {t: "0,25 mol", c: false}
+        ]
+    },
+    {
+        q: "Según la lectura, ¿Cuál es el componente principal del gas natural, presente entre un 70% a 90%?",
+        hint: "Es el hidrocarburo más simple, formado por un carbono y 4 hidrógenos.",
+        opts: [
+            {t: "Metano (CH₄)", c: true},
+            {t: "Etano (C₂H₆)", c: false},
+            {t: "Propano (C₃H₈)", c: false},
+            {t: "Butano (C₄H₁₀)", c: false}
+        ]
+    },
+    {
+        q: "¿Cuál es la masa molecular de la glucosa (C₆H₁₂O₆)? (Datos: C=12, H=1, O=16)",
+        hint: "Suma los aportes: C(12x6=72) + H(1x12=12) + O(16x6=96).",
+        opts: [
+            {t: "180 uma", c: true},
+            {t: "98 uma", c: false},
+            {t: "342 uma", c: false},
+            {t: "100 uma", c: false}
+        ]
+    },
+    {
+        q: "Si la masa molecular de la adrenalina es 183 uma. ¿Cuántas moléculas hay exactamente en 183 g de adrenalina?",
+        hint: "183 g representa exactamente 1 mol. ¿Cuántas moléculas hay en un mol?",
+        opts: [
+            {t: "6 × 10²³ moléculas", c: true},
+            {t: "12 × 10²³ moléculas", c: false},
+            {t: "1 × 10²³ moléculas", c: false},
+            {t: "3 × 10²³ moléculas", c: false}
+        ]
+    }
+];
+
+let audioCtx = null;
+let current = 0, score = 0, soundOn = true, hintUsed = false;
+const $ = id => document.getElementById(id);
+
+function view(id) {
+    document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === id));
+    $("topbar").style.display = id === "start" ? "none" : "flex";
+}
+
+function tone(type = 'click') {
+    if (!soundOn) return;
+    try {
+        if (!audioCtx) {
+            const A = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new A();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        let o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.connect(g); g.connect(audioCtx.destination);
+        
+        let duration = 0.15;
+        
+        // Frecuencias y duraciones para cada tipo de acción
+        switch(type) {
+            case 'good': o.frequency.value = 880; duration = 0.25; o.type="sine"; break;
+            case 'bad': o.frequency.value = 180; duration = 0.3; o.type="sawtooth"; break;
+            case 'hint': o.frequency.value = 523.25; duration = 0.4; o.type = "sine"; break; // Nota Do agudo
+            case 'click': o.frequency.value = 1000; duration = 0.08; o.type = "triangle"; break;
+        }
+        
+        g.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        o.start(); o.stop(audioCtx.currentTime + duration + 0.01);
+    } catch(e) { console.error("Audio error:", e); }
+}
+
+function renderLesson() {
+    let l = lessons[0];
+    $("lessonTag").textContent = l.tag;
+    $("lessonTitle").textContent = l.title;
+    $("lessonBubble").textContent = l.bubble;
+    $("lessonSteps").innerHTML = l.steps.map((s, i) => `<div class="step ${i===0?"carry":""}">${s}</div>`).join("");
+}
+
+function renderGame() {
+    let q = questions[current];
+    hintUsed = false; // Reiniciar estado de pista
+    
+    $("gameTag").textContent = `PREGUNTA ${current + 1}/20`;
+    $("questionText").textContent = q.q;
+    
+    // Clonar y mezclar las alternativas
+    let mixedOpts = [...q.opts].sort(() => Math.random() - 0.5);
+    
+    $("optionsGrid").innerHTML = mixedOpts.map((opt, i) => 
+        `<button class="option-btn" data-correct="${opt.c}">${opt.t}</button>`
+    ).join("");
+    
+    // Reset de textos e UI para la nueva pregunta
+    $("feedback").className = "feedback";
+    $("feedback").textContent = "Selecciona una respuesta. (Cada acierto vale 5 pts)";
+    $("gameBubble").className = "glass bubble";
+    $("gameBubble").textContent = current === 0 ? "Revisa bien las fórmulas." : "Usa papel si necesitas calcular MAs.";
+    
+    // Reset del botón de pista
+    $("hintBtn").disabled = false;
+    $("hintBtn").textContent = "💡 PISTA (-2.5 PTS)";
+    
+    // Progreso
+    $("level").textContent = current + 1;
+    $("progress").style.width = (current / 20 * 100) + "%";
+}
+
+$("hintBtn").onclick = () => {
+    if(hintUsed || $("hintBtn").disabled) return;
+    tone('hint');
+    hintUsed = true;
+    $("hintBtn").disabled = true;
+    $("hintBtn").textContent = "PISTA EN USO";
+    
+    $("gameBubble").textContent = "💡 " + questions[current].hint;
+    $("gameBubble").classList.add("hint-active");
+    $("feedback").textContent = "Atento a la pista. Ganarás 2.5 pts si aciertas.";
+};
+
+function confetti() {
+    let colors = ["#ff007a", "#00f0ff", "#ffe600", "#7000ff", "#00ff66"];
+    for (let i = 0; i < 60; i++) {
+        let p = document.createElement("i");
+        p.className = "confetti";
+        p.style.left = Math.random() * 100 + "vw";
+        p.style.background = colors[i % 5];
+        p.style.animationDelay = Math.random() * 0.5 + "s";
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 2800);
+    }
+}
+
+$("optionsGrid").onclick = e => {
+    let btn = e.target.closest(".option-btn");
+    if (!btn || btn.classList.contains("disabled")) return;
+    
+    let isCorrect = btn.dataset.correct === "true";
+    let allBtns = $("optionsGrid").querySelectorAll(".option-btn");
+    
+    // Deshabilitar todos los botones una vez respondido
+    allBtns.forEach(b => b.classList.add("disabled"));
+    $("hintBtn").disabled = true; 
+    
+    if (isCorrect) {
+        btn.classList.add("correct");
+        tone('good');
+        
+        // Evaluar puntos: 5 puntos normales, 2.5 si usó pista
+        let earnedPts = hintUsed ? 2.5 : 5;
+        score += earnedPts;
+        
+        $("score").textContent = score;
+        $("feedback").className = "feedback good";
+        $("feedback").textContent = `¡Correcto! +${earnedPts} PUNTOS.`;
+        $("gameBubble").textContent = "¡Cálculo y concepto correcto!";
+        $("gameBubble").classList.remove("hint-active");
+    } else {
+        btn.classList.add("wrong");
+        tone('bad');
+        // Marcar visualmente la correcta para que aprenda
+        allBtns.forEach(b => {
+            if (b.dataset.correct === "true") b.classList.add("correct");
+        });
+        $("feedback").className = "feedback bad";
+        $("feedback").textContent = "Incorrecto. Observa la respuesta correcta.";
+        $("gameBubble").textContent = "Toma nota de esto para el próximo intento.";
+        $("gameBubble").classList.remove("hint-active");
+    }
+    
+    setTimeout(() => {
+        if (current === questions.length - 1) {
+            $("successIcon").textContent = score >= 75 ? "🏆" : "👍";
+            $("successTitle").textContent = "¡Laboratorio Finalizado!";
+            $("finalPoints").textContent = score + " PUNTOS / 100";
+            $("successText").textContent = score >= 75 ? "¡Excelente trabajo evaluando fórmulas y moles!" : "¡Buen esfuerzo! Sigue repasando las fórmulas químicas.";
+            $("progress").style.width = "100%";
+            if(score >= 75) confetti();
+            $("success").classList.add("show");
+        } else {
+            // Efecto sutil de salto de etiqueta antes de cargar datos
+            $("gameTag").style.animation = "none";
+            void $("gameTag").offsetWidth; 
+            $("gameTag").style.animation = "pop .45s";
+            
+            current++;
+            renderGame();
+        }
+    }, 2500); // 2.5s de delay para ver resultados
+};
+
+$("startBtn").onclick = () => { tone('click'); view("lesson"); renderLesson(); };
+$("lessonNext").onclick = () => { tone('click'); view("game"); renderGame(); };
+$("back").onclick = () => { 
+    tone('click');
+    if ($("game").classList.contains("active")) {
+        view("lesson"); 
+        renderLesson();
+    } else {
+        view("start");
+    }
+};
+$("sound").onclick = () => { 
+    soundOn = !soundOn; 
+    $("sound").textContent = soundOn ? "🔊" : "🔇"; 
+    tone('click');
+};
+
+$("next").onclick = () => {
+    tone('click');
+    $("success").classList.remove("show");
+    current = 0;
+    score = 0;
+    hintUsed = false;
+    $("score").textContent = 0;
+    view("start");
+};
+
+renderLesson();
+</script>
+</body>
+</html>
